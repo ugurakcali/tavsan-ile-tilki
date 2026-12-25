@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Tavşan ile Tilki</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2c2154">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tavşan ile Tilki">
+<link rel="apple-touch-icon" href="simge.png?my2t9o1o"><link rel="icon" href="simge.png?my2t9o1o">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stil.css?my2t9o1o">
+</head>
+<body>
+<canvas id="c" aria-label="Oyun alanı"></canvas>
+
+<section id="title" class="scr">
+  <h1>Tavşan<small>ile</small>Tilki</h1>
+  <div class="foot"><button id="start" class="big">Başla</button><button id="duo" class="two" hidden>İki telefonla oyna</button><p id="startNote">Sesi açık oynamak daha güzel</p></div>
+</section>
+
+<section id="map" class="scr" hidden>
+  <header><button id="mapBack" class="ic" aria-label="Açılış ekranı"></button><div id="lamps" aria-label="Toplanan ışıklar"></div><button id="albumBtn" class="ic" aria-label="Anı albümü"></button></header>
+  <div id="worlds"></div>
+</section>
+
+<section id="hud" class="scr" hidden>
+  <header><button id="toMap" class="ic" aria-label="Haritaya dön"></button><div id="lvName"></div><div class="uc"><button id="help" class="ic" aria-label="Kontroller"></button><button id="mute" class="ic" aria-label="Sesi aç ya da kapat"></button></div></header>
+  <p id="tip"></p>
+  <footer>
+    <div class="who"><button id="wR" aria-label="Tavşanı seç"><canvas width="160" height="160"></canvas></button><button id="wF" aria-label="Tilkiyi seç"><canvas width="160" height="160"></canvas></button></div>
+    <div class="act"><button id="hint" class="ic" aria-label="İpucu"></button><button id="undo" class="ic" aria-label="Bir adım geri al"></button><button id="redo" class="ic" aria-label="Bölüme baştan başla"></button></div>
+  </footer>
+</section>
+
+<div id="say" hidden><b></b><span></span></div>
+<div id="banner" hidden><small></small><strong></strong></div>
+
+<section id="story" class="scr" hidden><p></p><button id="next" class="big">Devam</button></section>
+<section id="card" class="scr" hidden><div class="pol"><div class="ph"></div><h2></h2><p></p></div><button id="cardNext" class="big">Devam</button></section>
+<section id="album" class="scr" hidden><header><button id="albumBack" class="ic" aria-label="Haritaya dön"></button><h2>Anılarımız</h2><i></i></header><div id="pics"></div></section>
+<section id="letter" class="scr" hidden><article><h2></h2><p></p><b></b></article><button id="letterNext" class="big">Kapat</button></section>
+<section id="yardim" class="scr" hidden><article><h2>Nasıl oynanır?</h2>
+<dl class="fare"><dt>Bir yere <span class="tk"></span></dt><dd>Seçili karakter oraya gider, gerekirse zıplar</dd><dt>Diğerine <span class="tk"></span></dt><dd>Tavşan ile tilki arasında geçersin</dd><dt>Sandığa <span class="tk"></span></dt><dd>Tilki seçiliyse iter</dd></dl>
+<dl class="klavye"><dt><kbd>←</kbd><kbd>→</kbd> ya da <kbd>A</kbd><kbd>D</kbd></dt><dd>Yürü, tilkiyle sandık it</dd><dt><kbd>Boşluk</kbd> ya da <kbd>↑</kbd></dt><dd>Baktığın yöne zıpla</dd><dt><kbd>Tab</kbd> ya da <kbd>E</kbd></dt><dd>Karakter değiştir</dd><dt><kbd>Z</kbd> <kbd>R</kbd> <kbd>H</kbd></dt><dd>Geri al, baştan başla, ipucu</dd></dl>
+<p>Tavşan yükseğe zıplar. Tilki dar yerden geçer, sandık iter, yüzer. İkisi de kalbe ulaşınca bölüm biter.</p></article><button id="helpOk" class="big">Anladım</button></section>
+<section id="lobi" class="scr" hidden><article><h2>Sen kimsin?</h2><div class="sec"><button id="dR" aria-label="Tavşan"><canvas width="240" height="240"></canvas></button><button id="dF" aria-label="Tilki"><canvas width="240" height="240"></canvas></button></div><p id="lobiNot"></p><button id="lobiLink" class="big" hidden>Daveti gönder</button></article><button id="lobiBack" class="big">Vazgeç</button></section>
+<div id="fade"></div>
+
+<script src="js/uyum.js?my2t9o1o"></script><script src="js/paint.js?my2t9o1o"></script><script src="js/engine.js?my2t9o1o"></script><script src="js/levels.js?my2t9o1o"></script><script src="js/anilar.js?my2t9o1o"></script>
+<script src="js/art.js?my2t9o1o"></script><script src="js/audio.js?my2t9o1o"></script>
+<script src="js/world0.js?my2t9o1o"></script><script src="js/world1.js?my2t9o1o"></script><script src="js/world2.js?my2t9o1o"></script><script src="js/world3.js?my2t9o1o"></script><script src="js/world4.js?my2t9o1o"></script><script src="js/world5.js?my2t9o1o"></script><script src="js/world6.js?my2t9o1o"></script><script src="js/world7.js?my2t9o1o"></script><script src="js/world8.js?my2t9o1o"></script>
+<script src="js/terrain.js?my2t9o1o"></script><script src="js/oda.js?my2t9o1o"></script><script src="js/birlikte.js?my2t9o1o"></script><script src="js/game.js?my2t9o1o"></script>
+</body>
+</html>
