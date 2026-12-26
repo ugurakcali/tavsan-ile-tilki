@@ -25,7 +25,7 @@ window.P = (() => {
     const m = 330 * factor + 4, k = v.h / 1e3 * Math.min(v.dpr, 1.6);
     const cw = Math.ceil((v.X + m) * 2 * k), ch = Math.ceil((y1 - y0) * k), key = id + ":" + cw + "x" + ch;
     let c = cache.get(id);
-    if (!c || c.key !== key) {
+    if (!c || c.key !== key || c.g.isContextLost && c.g.isContextLost()) {
       const el = document.createElement("canvas");
       el.width = cw;
       el.height = ch;
@@ -33,7 +33,7 @@ window.P = (() => {
       g.scale(k, k);
       g.translate(v.X + m, -y0);
       paint(g, { x0: -v.X - m, x1: v.X + m });
-      c = { key, el };
+      c = { key, el, g };
       cache.set(id, c);
     }
     ctx.drawImage(c.el, -v.X - m - v.cam * factor, y0, (v.X + m) * 2, y1 - y0);
@@ -44,6 +44,10 @@ window.P = (() => {
       c.el.width = c.el.height = 0;
       cache.delete(k);
     }
+  };
+  const isler = [], tazelenince = (f) => isler.push(f), tazele = () => {
+    clear();
+    isler.forEach((f) => f());
   };
   const vgrad = (g, y0, y1, stops) => {
     const a = g.createLinearGradient(0, y0, 0, y1);
@@ -102,6 +106,6 @@ window.P = (() => {
     g.roundRect(x - 1.95 * s, y, 3.95 * s, 0.6 * s, 0.3 * s);
     g.fill();
   }
-  return { layer, clear, rng, lerp, clamp, TAU, vgrad, glow, hills, wave, circle, oval, rr, heart, cloud };
+  return { layer, clear, tazele, tazelenince, rng, lerp, clamp, TAU, vgrad, glow, hills, wave, circle, oval, rr, heart, cloud };
 })();
 window.WORLDS = [];

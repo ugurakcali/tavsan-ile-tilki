@@ -2,6 +2,9 @@
   const { layer, rng, lerp, TAU, vgrad, glow, hills, wave, circle, oval, rr } = P;
   const MX = 0, MY = 262, MR = 116, OR = 140;
   const spr = {};
+  P.tazelenince(() => {
+    for (const k in spr) delete spr[k];
+  });
   function S(id, w, h, draw, k = 1.8) {
     if (spr[id]) return spr[id];
     const el = document.createElement("canvas");

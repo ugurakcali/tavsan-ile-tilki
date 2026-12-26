@@ -12,6 +12,9 @@
   const dot = (col) => mk(64, 64, 1, (g) => glow(g, 32, 32, 32, col, 1));
   const LAKE = 592;
   let S;
+  P.tazelenince(() => {
+    S = null;
+  });
   function ray(stops) {
     const W = 48, H = 256, c = document.createElement("canvas");
     c.width = W;

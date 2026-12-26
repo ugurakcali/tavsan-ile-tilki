@@ -17,7 +17,7 @@ var __spreadValues = (a, b) => {
   return a;
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
-var _a, _b, _c, _d;
+var _a, _b, _c, _d, _e, _f;
 {
   let resize2 = function() {
     W = innerWidth;
@@ -26,6 +26,13 @@ var _a, _b, _c, _d;
     cv.width = Math.round(W * D);
     cv.height = Math.round(H * D);
     if (G) layout2();
+  }, tazele2 = function() {
+    P.tazele();
+    for (const k in orbs) delete orbs[k];
+    resize2();
+    if (G) portraits();
+    if (mode === "map") buildMap2();
+    if (mode === "lobi") yuzler();
   }, worldPass2 = function(c, i, k, v) {
     const w = WORLDS[i];
     if (!w || !w[k]) return;
@@ -200,8 +207,8 @@ var _a, _b, _c, _d;
     show("card");
     Sound.sfx("page");
     cardDone = then;
-  }, startLevel2 = function(i) {
-    fade(() => load2(i));
+  }, startLevel2 = function(i, elle) {
+    fade(() => load2(i, false, elle ? 0 : void 0));
   }, load2 = function(i, again, quiet) {
     const def = LEVELS[i], L = E.parse(def), w = def.world, s = E.init(L);
     if (!again || !G || G.w !== w) P.clear("w" + w);
@@ -211,7 +218,11 @@ var _a, _b, _c, _d;
     G.face[1] = s.p[1][0] <= s.p[0][0] ? 1 : -1;
     G.face[0] = 1;
     G.who = duo() ? Birlikte.rol : 0;
-    if (!quiet) Birlikte.yolla(i, E.clone(s));
+    const ort = duo() && quiet !== 0 && !quiet && Birlikte.durum;
+    if (ort && ort.i === i && !again && fits(ort.s) && !E.won(L, ort.s)) {
+      G.s = E.clone(ort.s);
+      snap2();
+    } else if (!quiet) Birlikte.yolla(i, E.clone(s));
     layout2();
     show("hud");
     Sound.music(w);
@@ -826,12 +837,98 @@ var _a, _b, _c, _d;
     }
     Art[k ? "fox" : "rabbit"](c, { t: now + k * 1.7, dir: G.face[k], act, ph: mv === "walk" ? G.ph[k] : cur, sq, lx: clamp(dx / 3, -1, 1) * 0.8, ly: clamp(dy / 3, -1, 1) * 0.7 * me[2], mood, outfit: G.w });
     c.restore();
+  }, baslik2 = function() {
+    mode = "title";
+    G = null;
+    cut = null;
+    $("say").hidden = true;
+    show("title");
+    durum2();
+    const o = odam(), tek = save.intro ? "Devam et" : "Başla", eski = o && Number.isInteger(Oda.oku().r);
+    $("start").textContent = o ? eski ? "Birlikte devam et" : "Birlikte oyna" : tek;
+    $("duo").textContent = o ? "Tek başıma oyna" : "İki telefonla oyna";
+    $("duo").hidden = !hazir;
+    $("start").onclick = o ? birlikte2 : tekBasla;
+    $("duo").onclick = o ? tekBasla : birlikte2;
+  }, lobi2 = function() {
+    const r = Birlikte.rol;
+    pick(r);
+    $("lobiLink").textContent = tasindi ? "Burada devam et" : "Daveti gönder";
+    $("lobiLink").hidden = !(SITE && (tasindi || r >= 0));
+    $("lobi").querySelector("h2").textContent = tasindi ? "Oyun başka yerde açık" : r < 0 ? "Sen kimsin?" : NAME[r] + " sensin";
+    $("lobi").querySelector(".sec").hidden = tasindi;
+    note(tasindi ? "Bu oyunu başka bir sekmede ya da cihazda açtın, orada sürüyor." : r < 0 ? "Karakterini seç. Diğeri sevgilinin olacak." : Birlikte.var ? "Buluştunuz!" : SITE ? "Daveti sevgiline gönder. O açınca oyun kendiliğinden başlar." : "Sevgilin de aynı sayfayı açıp “İki telefonla oyna”ya bassın; gelince oyun kendiliğinden başlayacak.");
+  }, birlikte2 = function(e, r) {
+    if (e) {
+      Sound.unlock();
+      Sound.sfx("tap");
+    }
+    tasindi = false;
+    bekleyen = null;
+    if (!SITE) {
+      mode = "lobi";
+      show("lobi");
+      yuzler();
+      lobi2();
+      return;
+    }
+    Birlikte.basla(r, save.done);
+    const d = Birlikte.durum;
+    if (Birlikte.rol >= 0 && d) {
+      surdur2(d.i, d.s);
+      return;
+    }
+    mode = "lobi";
+    show("lobi");
+    yuzler();
+    lobi2();
+  }, surdur2 = function(i, s) {
+    const yeni = !bekleyen;
+    bekleyen = { i, s };
+    if (!yeni) return;
+    const go = () => {
+      if (!bekleyen || !Birlikte.acik) {
+        bekleyen = null;
+        return;
+      }
+      if (fading) {
+        setTimeout(go, 60);
+        return;
+      }
+      fade(() => {
+        const b = bekleyen;
+        bekleyen = null;
+        if (!b || !Birlikte.acik) return;
+        load2(b.i, false, true);
+        if (E.key(G.s) !== E.key(b.s) && fits(b.s)) {
+          G.s = E.clone(b.s);
+          snap2();
+        }
+        if (E.won(G.L, G.s)) {
+          $("banner").hidden = true;
+          settled2();
+        }
+      });
+    };
+    go();
+  }, durum2 = function() {
+    const b = $("durum"), on = duo() && (mode === "play" || mode === "map" || mode === "album"), t = !on ? "" : Birlikte.var ? "var" : "yok";
+    if (t === gorunen) return;
+    gorunen = t;
+    b.hidden = !on;
+    b.className = t;
+    document.body.classList.toggle("bekler", t === "yok");
+    b.textContent = t === "var" ? "Birliktesiniz" : "Sevgilin bekleniyor" + (SITE ? " · Davet et" : "");
   }, frame2 = function(ms) {
     const t = ms / 1e3, dt = Math.min(0.1, t - last || 0.016);
     last = t;
     now += dt;
+    if (innerWidth !== W || innerHeight !== H || Math.min(devicePixelRatio || 1, 2) !== D) resize2();
+    if (scrollX || scrollY) scrollTo(0, 0);
+    if (now > durumBekle) durum2();
     ctx.setTransform(D, 0, 0, D, 0, 0);
     ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
     if (mode === "play" && G) drawPlay2(dt);
     else if (mode === "title" || mode === "cut" || mode === "lobi") drawCut2(dt);
     else if (mode === "map") {
@@ -844,26 +941,57 @@ var _a, _b, _c, _d;
       frame2(ms);
     } catch (e) {
       console.error(e);
+      cv.width = cv.width;
+      if (!hata++) setTimeout(() => {
+        hata = 0;
+        tazele2();
+      }, 500);
     }
     requestAnimationFrame(loop2);
   };
-  var resize = resize2, worldPass = worldPass2, picture = picture2, buildMap = buildMap2, goMap = goMap2, playCut = playCut2, nextCut = nextCut2, playEnd = playEnd2, drawCut = drawCut2, photo = photo2, fillPol = fillPol2, memory = memory2, startLevel = startLevel2, load = load2, layout = layout2, talk = talk2, nextSay = nextSay2, speak = speak2, ready = ready2, run = run2, sw = sw2, kiss = kiss2, nope = nope2, tap = tap2, keep = keep2, key1 = key12, undo = undo2, snap = snap2, burst = burst2, dust = dust2, begin = begin2, finish = finish2, settled = settled2, tick = tick2, pose = pose2, drawPlay = drawPlay2, draw1 = draw12, frame = frame2, loop = loop2;
+  var resize = resize2, tazele = tazele2, worldPass = worldPass2, picture = picture2, buildMap = buildMap2, goMap = goMap2, playCut = playCut2, nextCut = nextCut2, playEnd = playEnd2, drawCut = drawCut2, photo = photo2, fillPol = fillPol2, memory = memory2, startLevel = startLevel2, load = load2, layout = layout2, talk = talk2, nextSay = nextSay2, speak = speak2, ready = ready2, run = run2, sw = sw2, kiss = kiss2, nope = nope2, tap = tap2, keep = keep2, key1 = key12, undo = undo2, snap = snap2, burst = burst2, dust = dust2, begin = begin2, finish = finish2, settled = settled2, tick = tick2, pose = pose2, drawPlay = drawPlay2, draw1 = draw12, baslik = baslik2, lobi = lobi2, birlikte = birlikte2, surdur = surdur2, durum = durum2, frame = frame2, loop = loop2;
   const E = Engine, { clamp, lerp, TAU, heart, circle, oval } = P, T = Terrain;
   const $ = (id) => document.getElementById(id), cv = $("c"), ctx = cv.getContext("2d");
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
   let W = 0, H = 0, D = 1, now = 0, last = 0;
   const KEY = "tavsan-tilki-1";
   let save = { done: [], intro: 0, end: 0, mute: 0 };
-  try {
-    save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || "{}"));
-  } catch (e) {
+  const temiz = (l) => Array.isArray(l) ? l.filter((x, i) => Number.isInteger(x) && x >= 0 && x < LEVELS.length && l.indexOf(x) === i) : [];
+  const okuKayit = (k) => {
+    try {
+      const o = JSON.parse(localStorage.getItem(k) || "null");
+      return o && typeof o === "object" && Array.isArray(o.done) ? __spreadProps(__spreadValues({}, o), { done: temiz(o.done) }) : null;
+    } catch (e) {
+      return null;
+    }
+  };
+  const birles = () => {
+    for (const k of [KEY + "-yedek", KEY]) {
+      const o = okuKayit(k);
+      if (!o) continue;
+      save.done = temiz([...save.done, ...o.done]);
+      for (const a of ["intro", "end", "help"]) if (o[a]) save[a] = o[a];
+    }
+  };
+  {
+    const o = okuKayit(KEY) || okuKayit(KEY + "-yedek");
+    if (o) save = Object.assign(save, o);
+    birles();
   }
   const store = () => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(save));
+    birles();
+    const t = JSON.stringify(save);
+    for (const k of [KEY, KEY + "-yedek"]) try {
+      localStorage.setItem(k, t);
     } catch (e) {
     }
   };
+  if (save.done.length) store();
+  try {
+    (_b = (_a = navigator.storage) == null ? void 0 : _a.persist) == null ? void 0 : _b.call(_a).catch(() => {
+    });
+  } catch (e) {
+  }
   const openAll = () => location.hash === "#hepsi";
   const isDone = (i) => save.done.includes(i);
   const isOpen = (i) => i === 0 || isDone(i) || isDone(i - 1) || openAll();
@@ -932,13 +1060,22 @@ var _a, _b, _c, _d;
     }
   }
   addEventListener("resize", resize2);
+  let saklandi = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) saklandi = Date.now();
+    else if (saklandi && Date.now() - saklandi > 2e4) tazele2();
+  });
+  cv.addEventListener("contextrestored", tazele2);
+  addEventListener("pageshow", (e) => {
+    if (e.persisted) tazele2();
+  });
   const view = (cam, lit) => ({ w: W, h: H, dpr: D, X: 500 * W / H, t: now, cam, lit, still: calm });
   const orbs = {};
   $("worlds").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
     Sound.sfx("tap");
-    if (b.dataset.l !== void 0) startLevel2(+b.dataset.l);
+    if (b.dataset.l !== void 0) startLevel2(+b.dataset.l, true);
     else playEnd2();
   });
   const [PA, TA] = NAME;
@@ -1016,8 +1153,7 @@ var _a, _b, _c, _d;
   };
   $("mapBack").onclick = () => fade(() => {
     Birlikte.bitir();
-    mode = "title";
-    show("title");
+    baslik2();
   });
   $("hint").onclick = () => {
     if (!G || G.state !== "play" || busy() || G.think) return;
@@ -1070,6 +1206,7 @@ var _a, _b, _c, _d;
     g.say = null;
     if (!save.done.includes(g.i)) save.done.push(g.i);
     store();
+    Birlikte.biten(save.done);
     await wait(450);
     if (G !== g) return;
     Sound.sfx("win");
@@ -1178,7 +1315,7 @@ var _a, _b, _c, _d;
   addEventListener("blur", () => {
     held = null;
   });
-  $("start").onclick = () => {
+  const tekBasla = () => {
     Sound.unlock();
     Sound.sfx("tap");
     if (!save.intro) fade(() => playCut2(INTRO, () => {
@@ -1193,62 +1330,134 @@ var _a, _b, _c, _d;
     $("dR").classList.toggle("on", r === 0);
     $("dF").classList.toggle("on", r === 1);
   };
-  const SITE = !((_a = window.claude) == null ? void 0 : _a.use);
-  const WAIT = () => SITE ? Oda.link ? `${NAME[Birlikte.rol]} sensin. Bu daveti sevgiline gönder ve bu sayfayı açık tut; o açınca oyun başlayacak.` : "Sevgiline bağlanılıyor…" : `${NAME[Birlikte.rol]} sensin. Sevgilin de aynı sayfayı açıp “İki telefonla oyna”ya bassın; gelince oyun kendiliğinden başlayacak.`;
+  const SITE = !((_c = window.claude) == null ? void 0 : _c.use);
+  const fits = (s) => s.c.length === G.L.crates0.length && s.l.length === G.L.lifts.length && s.p.every((p) => p[0] < G.L.W && p[1] < G.L.H);
+  const ilk = () => Math.max(0, LEVELS.findIndex((l, i) => isOpen(i) && !isDone(i)));
+  let hazir = false, bekleyen = null, tasindi = false;
+  const odam = () => hazir && SITE && !!Oda.kod;
+  const yuzler = () => [["dR", "rabbit"], ["dF", "fox"]].forEach(([id, w]) => {
+    const c = $(id).firstElementChild.getContext("2d");
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, 240, 240);
+    c.translate(120, 126);
+    Art.portrait(c, w, 200, 1.2, -1, "happy");
+  });
+  const secim = (k) => {
+    if (tasindi) return;
+    Sound.sfx("switch", { who: k });
+    if (Birlikte.acik) Birlikte.sec(k);
+    else Birlikte.basla(k, save.done);
+    lobi2();
+  };
+  $("dR").onclick = () => secim(0);
+  $("dF").onclick = () => secim(1);
+  let gorunen = "";
+  async function davetEt(sonra) {
+    const url = Oda.link;
+    try {
+      if (navigator.share && finger) {
+        await navigator.share({ title: "Tavşan ile Tilki", url });
+        return;
+      }
+    } catch (e) {
+      if (e.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      sonra("Davet kopyalandı. Sevgiline yapıştırıp gönder.");
+    } catch (e) {
+      sonra(url);
+    }
+  }
+  $("durum").onclick = () => {
+    if (SITE && !Birlikte.var) davetEt((t) => {
+      $("durum").textContent = t;
+      gorunen = "-";
+      durumBekle = now + 4;
+    });
+  };
+  let durumBekle = 0;
+  $("lobiLink").onclick = () => {
+    if (tasindi) birlikte2(true);
+    else davetEt(note);
+  };
   Birlikte.on({
+    yer(r) {
+      Birlikte.sec(r);
+      if (mode === "lobi") lobi2();
+    },
     rol(r) {
-      pick(r);
-      note(WAIT());
+      if (mode === "lobi") lobi2();
       if (G) {
         G.who = r;
         G.reach = null;
         mark();
       }
     },
-    geldi() {
+    baskaYerde() {
+      Birlikte.bitir();
+      tasindi = true;
+      bekleyen = null;
+      mode = "lobi";
+      G = null;
+      cut = null;
+      $("say").hidden = true;
+      $("banner").hidden = true;
+      show("lobi");
+      durum2();
+      yuzler();
+      lobi2();
+    },
+    geldi(rol, d) {
       Sound.sfx("win");
       if (mode === "play" && G) {
-        Birlikte.esitle(G.i, E.clone(G.s));
         speak2(1 - Birlikte.rol, "Geldim!", 3);
+        if (G.state === "intro" || G.state === "talk") {
+          $("banner").hidden = true;
+          ready2();
+        }
         return;
       }
       if (mode !== "lobi") return;
-      note("Buluştunuz!");
-      setTimeout(() => {
-        if (mode !== "lobi") return;
-        if (Birlikte.rol === 0) startLevel2(Math.max(0, LEVELS.findIndex((l, i) => isOpen(i) && !isDone(i))));
-      }, 1100);
+      lobi2();
+      if (Birlikte.rol !== 0) return;
+      const o = d.length ? Math.max(0, LEVELS.findIndex((l, i) => !d.includes(i))) : 0, b = ilk();
+      const bas = () => {
+        if (mode !== "lobi" || Birlikte.rol !== 0 || Birlikte.durum || !Birlikte.var) return;
+        if (fading) {
+          setTimeout(bas, 100);
+          return;
+        }
+        startLevel2(Math.abs(o - b) <= 2 ? Math.max(o, b) : Math.min(o, b));
+      };
+      setTimeout(bas, 1100);
     },
     gitti() {
-      if (mode === "play" && G) {
-        speak2(1 - Birlikte.rol, "Bağlantım koptu, hemen dönerim.", 4);
-      } else if (mode === "lobi") note(WAIT());
+      if (mode === "lobi") lobi2();
     },
     koptu() {
       Birlikte.bitir();
-      if (mode === "lobi") note("Bağlantı kurulamadı. Tek telefonda da birlikte oynayabilirsiniz.");
+      if (mode === "lobi") {
+        lobi2();
+        note("Bağlantı kurulamadı. Tek telefonda da birlikte oynayabilirsiniz.");
+      }
     },
     opucuk() {
       if (mode === "play") kiss2(1 - Birlikte.rol);
     },
+    ilerleme(l) {
+      const y = l.filter((i) => !save.done.includes(i));
+      if (!y.length) return;
+      save.done.push(...y);
+      store();
+      Birlikte.biten(save.done);
+      if (mode === "map") buildMap2();
+    },
     hamle({ i, s, m, tie }) {
       if (!LEVELS[i]) return;
-      const same = mode === "play" && G && G.i === i;
+      const same = !bekleyen && mode === "play" && G && G.i === i;
       if (!same) {
-        const go = () => {
-          if (fading) {
-            setTimeout(go, 120);
-            return;
-          }
-          fade(() => {
-            load2(i, false, true);
-            if (E.key(G.s) !== E.key(s) && fits(s)) {
-              G.s = s;
-              snap2();
-            }
-          });
-        };
-        go();
+        surdur2(i, s);
         return;
       }
       if (!fits(s) || E.key(G.s) === E.key(s)) return;
@@ -1268,76 +1477,23 @@ var _a, _b, _c, _d;
       if (!busy() && E.won(G.L, G.s)) settled2();
     }
   });
-  const fits = (s) => s.c.length === G.L.crates0.length && s.l.length === G.L.lifts.length && s.p.every((p) => p[0] < G.L.W && p[1] < G.L.H);
   Birlikte.ready().then((ok) => {
-    $("duo").hidden = !ok;
+    hazir = ok;
+    if (mode !== "title") return;
+    baslik2();
+    if (ok && SITE && Oda.acikMi() && Oda.kod) birlikte2();
   });
-  $("duo").onclick = () => {
-    Sound.unlock();
-    Sound.sfx("tap");
-    mode = "lobi";
-    show("lobi");
-    pick(-1);
-    note("Karakterini seç. Diğeri sevgilinin olacak.");
-    [["dR", "rabbit", 0], ["dF", "fox", 1]].forEach(([id, w, k]) => {
-      const c = $(id).firstElementChild.getContext("2d");
-      c.setTransform(1, 0, 0, 1, 0, 0);
-      c.clearRect(0, 0, 240, 240);
-      c.translate(120, 126);
-      Art.portrait(c, w, 200, 1.2, -1, "happy");
-      $(id).onclick = () => {
-        Sound.sfx("switch", { who: k });
-        Birlikte.basla(k);
-        pick(k);
-        note(WAIT());
-        $("lobiLink").hidden = !(SITE && Oda.link);
-      };
-    });
-    $("lobiLink").hidden = true;
-    if (SITE && Oda.davet() && !Oda.benimMi()) {
-      Birlikte.basla(1);
-      pick(Birlikte.rol);
-      note(WAIT());
-    }
-  };
-  $("lobiLink").onclick = async () => {
-    const url = Oda.link;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: "Tavşan ile Tilki", url });
-        return;
-      }
-    } catch (e) {
-      if (e.name === "AbortError") return;
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      note("Davet bağlantısı kopyalandı. Sevgiline yapıştırıp gönder.");
-    } catch (e) {
-      note(url);
-    }
-  };
-  if (SITE && Oda.davet() && !Oda.benimMi()) {
-    $("start").textContent = "Daveti kabul et";
-    const eski = $("start").onclick;
-    $("start").onclick = () => {
-      $("start").onclick = eski;
-      $("start").textContent = "Başla";
-      $("duo").onclick();
-    };
-  }
   $("lobiBack").onclick = () => {
     Birlikte.bitir();
-    mode = "title";
-    show("title");
+    baslik2();
   };
+  let hata = 0;
   resize2();
-  show("title");
-  $("start").textContent = save.intro ? "Devam et" : "Başla";
+  baslik2();
   requestAnimationFrame(loop2);
-  const hot = (_b = window.claude) == null ? void 0 : _b.hot;
-  (_c = hot == null ? void 0 : hot.snapshot) == null ? void 0 : _c.call(hot, () => ({ i: mode === "play" && G ? G.i : -1 }));
-  (_d = hot == null ? void 0 : hot.ready) == null ? void 0 : _d.call(hot, (d) => {
+  const hot = (_d = window.claude) == null ? void 0 : _d.hot;
+  (_e = hot == null ? void 0 : hot.snapshot) == null ? void 0 : _e.call(hot, () => ({ i: mode === "play" && G ? G.i : -1 }));
+  (_f = hot == null ? void 0 : hot.ready) == null ? void 0 : _f.call(hot, (d) => {
     if (d && d.i >= 0) load2(d.i, true);
   });
   window.OYUN = { get G() {
